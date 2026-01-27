@@ -27,11 +27,13 @@ export default async function InvoicesTable({
                   <div>
                     <div className="mb-2 flex items-center">
                       <Image
+                        alt='invoice'
                         src={invoice.image_url}
                         className="mr-2 rounded-full"
                         width={28}
                         height={28}
-                        alt={`${invoice.name}'s profile picture`}
+                       
+                        
                       />
                       <p>{invoice.name}</p>
                     </div>
