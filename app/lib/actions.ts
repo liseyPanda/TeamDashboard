@@ -5,6 +5,8 @@ import postgres from 'postgres';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { validateHeaderName } from 'http';
+import { signIn } from '@/auth';
+import { AuthError } from 'next-auth';
 
 const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require'});
 
@@ -28,6 +30,26 @@ const FormSchema = z.object({
     }),
     date: z.string(),
 });
+
+// Authenticate user
+export async function authenticate(
+  prevState: string | undefined,
+  formData: FormData,
+) {
+  try {
+    await signIn('credentials', formData);
+  } catch (error) {
+    if (error instanceof AuthError) {
+      switch (error.type) {
+        case 'CredentialsSignin':
+          return 'Invalid credentials.';
+        default:
+          return 'Something went wrong.';
+      }
+    }
+    throw error;
+  }
+}
 
 // creating an invoice
 const CreateInvoice = FormSchema.omit({ id: true, date: true})
@@ -64,7 +86,7 @@ export async function createInvoice(prevState: State, formData: FormData) {
 
         console.error(error);
         return {
-            message: '⚠ Database Error: unable to create invoice at this time'
+            message: 'Database Error: unable to create invoice at this time'
         }
         
     }
